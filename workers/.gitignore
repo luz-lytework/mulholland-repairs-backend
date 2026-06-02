@@ -1,0 +1,2 @@
+# Memory lives at repo root .lyte/ — never inside workers/
+.lyte/

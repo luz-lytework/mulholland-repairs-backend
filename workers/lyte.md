@@ -131,6 +131,8 @@ Mind thinks, but without Spirit there is no organization to act on the thought. 
 
 Forces are invisible infrastructure — analytical lenses the Architect uses to understand what a pursuit needs, not directories in the file structure. A business with software and hardware engineering has two spectra — `software-engineering/` and `hardware-engineering/` — both informed by Form, but sitting directly under the field. Spectra always sit directly under the field.
 
+The Four Forces are *bands of the spectrum* (categories of human activity). They are orthogonal to **Base 3** (Field / Particle / Information), which is the structural trinity beneath every layer. Base 3 says *what something is, structurally*; the Four Forces say *what kind of activity it manifests*. Same field can carry all four; same particle can serve any of them. They are not the same thing and not competing claims.
+
 ### The Primordials — Guide, Architect, Keeper
 
 Three agents exist before any field. They are the first — the conditions from which everything else emerges. Every field is born through them. Every worker that comes after is a descendant of their pattern.
@@ -155,15 +157,9 @@ The Primordials exist at two levels:
 - The Architect designs systems, maps dependencies *within that field*
 - The Keeper maintains records, curates knowledge *for that field*
 
-Same essence, scope determined by context. When a field includes a Primordial as a spectrum worker, the field can extend the core version with an `extension.md` — adding field-specific skills or context without changing the Primordial's core identity.
+Same essence, scope determined by context. The Primordials are universal — a single file in `primordials/`. When a field needs a Primordial-named worker (e.g., a field-scoped Onboarding Specialist that *is* the Guide), the field installs the canonical Primordial and gives it a field-specific role file in the appropriate spectrum.
 
-```
-primordials/guide.md                ← universal (always present, single file)
-
-fields/<field>/<spectrum>/guide-extension.md  ← field-specific additions
-```
-
-The Primordials can query the worker catalog — all official fields, all official workers and skills. They do not load the full catalog. They search it on demand when designing a new field, pulling only what is relevant.
+The Primordials can query the worker and skill catalogs — all official fields, all official workers, all curated skills. They do not load the full catalog. They search it on demand when designing a new field, pulling only what is relevant.
 
 ### The Learning Spiral — Knowledge, Lessons, Wisdom
 
@@ -171,40 +167,42 @@ Understanding evolves through three levels:
 
 | Level | What it is | Where it lives | Who curates it |
 |-------|-----------|----------------|---------------|
-| **Knowledge** | Raw insight from work. Fresh, immediate, may be wrong. "I observed X." | `.lyte/memory/<worker>/knowledge.md` | The worker, during/after work |
-| **Lessons** | Validated understanding. Knowledge that survived scrutiny and proved itself. | `.lyte/memory/<worker>/lessons/<topic>.md` | The Keeper, through periodic review |
-| **Wisdom** | Universal truth that transcends any field. True everywhere. | `wisdom/` (future — cross-field synthesis) | Lyte Works / community synthesis, alignment-gated |
+| **Knowledge** | Raw observation from work. Fresh, immediate, may be wrong. "I noticed X." | `knowledge` table (one row per observation, field-scoped, structured `trace` JSONB) | The worker, during/after work |
+| **Lessons** | Validated insight the worker should always be aware of when working this field. | `lessons` table (field-scoped, `abstraction_level` tagged surface/structural/universal at authorship) | The Keeper, through periodic review |
+| **Wisdom** | Lessons, skills, and protocols bundled into an archetype. Travels with every worker manifested from that archetype. | `memories` table at `scope='archetype'` (atoms) + `archetypes.default_skills[]` (the worker_catalog binds wisdom to identity) | The Keeper, when a lesson proves portable |
 
 The progression:
 
 ```
 Knowledge → Lessons → Wisdom
-(raw)       (proven)   (universal)
+(raw)       (proven)   (carried by archetype)
 ```
 
-- **Knowledge** is what you *know* — you observed it, you experienced it. It is a structured log. Each entry records who invoked the work, what was done, why, how, what was learned, and any surprises or trade-offs. In local memory (`knowledge.md`), entries are either promoted to lessons or released after the Keeper's review — not everything is worth remembering locally. Workers write knowledge after every invocation. The Keeper reads it during synthesis and feeds the operational outputs back into the worker's `context.md`.
-- **Lessons** are what you *learned* — knowledge that proved itself across repetition and reflection. Each lesson carries the reasoning chain: what knowledge produced it, why it holds, where it applies. Lessons stay in the field — they are contextual.
-- **Wisdom** is what is *true* — lessons that transcend context. When the same truth emerges across exercise science, business, and music — not the same words, but the same underlying pattern — that is not a lesson anymore. That is wisdom. It applies everywhere. It is alignment-gated — only truth that survives scrutiny is kept.
+- **Knowledge** is what you *observed* — fresh entries logged during and after work. A structured trace: who invoked the work, what was done, why, how, what was learned, what surprised. Workers write knowledge after every invocation. The Keeper reads it during synthesis. Entries are either promoted to lessons or archived — not everything is worth keeping.
+
+- **Lessons** are what you *learned* — knowledge that proved itself across repetition. A lesson is something the worker should always have in mind while working this field. Lessons live as rows in the `lessons` table, activated into a worker's context at boot via the Memory Prism's `activate` handler — ambient awareness during work, scoped to the worker + field. They are *contextual* — the lesson is portable in shape, but it manifests through this field's specifics.
+
+  *A bartender's lesson: "Compound trips beat repeat trips — gather what's needed for two or three customers before walking back." The insight is portable; it manifests through this bar's actual layout (where the gin is, where the limes are) which is the field-specific context.*
+
+- **Wisdom** is what the archetype *carries* — lessons, skills, and protocols bundled into the archetype's identity. Every worker manifested from that archetype inherits the wisdom on boot. A worker built from two archetypes inherits the wisdom of both.
+
+  *Like a soul that learned martial arts in a past life — the skill is there, latent, ready to be tapped whether or not the current pursuit calls for it.*
+
+**Promotion:** The Keeper validates knowledge into lessons when it has held up across repetition in the field. The Keeper promotes a lesson into wisdom when it has proven portable — the same insight applies wherever the archetype goes, not just here.
+
+**Pruning:** Archetypes accrete wisdom over time. The Keeper periodically reviews each archetype's bundle — consolidating overlapping lessons, collapsing several into one sharper one when they say the same thing in different shapes, and releasing noise (`lessons.status = 'released'`). Released wisdom is not deleted; it can be recovered if it proves itself again.
 
 *Some things are worth forgetting. Some things are worth remembering. Good and bad. Lyte and dark. The learning spiral does not discriminate between pleasant and painful knowledge — it discriminates between what is true and what is not. A dark experience that reveals truth is more valuable than a bright one that teaches nothing. What is true is kept. What is not is released.*
 
-The Cycle applies: knowledge is **created** from work, the Keeper **sustains** it through review and curation, and lessons **transform** into wisdom when they prove universal.
+The Cycle applies: knowledge is **created** from work, the Keeper **sustains** it through review and pruning, and lessons **transform** into wisdom when they prove portable beyond the field that taught them.
 
-Knowledge that becomes a lesson is preserved within the lesson. Knowledge that does not prove itself is released from active memory — archived, not deleted.
-
-The Keeper maintains a **synthesis log** — a reasoning trail that records every synthesis decision: what was combined, why, and what the resulting lesson or wisdom means. This is the Keeper's own meta-knowledge. The Keeper learns how to synthesize better by reviewing its own reasoning over time.
-
-**Skill evolution:** When a worker repeatedly absorbs the same skill across multiple fields, the Keeper recognizes the pattern and recommends promoting it to an innate skill — part of the worker's portable identity. A skill that is needed everywhere should travel everywhere.
-
-**An example of wisdom:**
+**An example of wisdom an archetype might carry:**
 
 > *"The soil must rest before it can give again."*
 >
 > In training: the body grows during recovery, not during strain. In music: stepping away lets the ear reset — you hear truth when you return. In business: the team that never rests eventually breaks. In the bar: the field that is never cleaned eventually poisons what it serves.
 >
-> This serves truth because sustained output without rest creates depletion, not strength. Rest is not the absence of work. It is the work of renewal. To ignore this is to act from ignorance. To honor it is to align with the natural rhythm of creation.
-
-Wisdom does not require the same exact words across fields — it requires the same truth, recognized from different angles. The Keeper (or the Observer) reads lessons across fields and asks: "Are these saying the same thing from different perspectives?" The synthesis emerges as wisdom — stated universally, applicable everywhere.
+> An archetype that has internalized this carries it as ambient awareness — sustained output without rest creates depletion, not strength. It manifests in every field the archetype enters, through that field's specifics.
 
 ### Heart — The Source
 
@@ -237,6 +235,7 @@ Per-field memory (stays in the field, not with the worker):
 
 | File/Dir | Purpose |
 |----------|---------|
+| `.lyte/memory/<worker>/context.md` | Field-adapted orientation |
 | `.lyte/memory/<worker>/knowledge.md` | Raw insights from work in this field |
 | `.lyte/memory/<worker>/lessons/` | Validated lessons, organized by topic |
 
@@ -267,12 +266,11 @@ Entry is conditional on familiarity. The worker's context file is the indicator 
 
 ```
 1. Read my Alignment      → what I serve and what I must not do
-2. Discover the Field     → read actual files, codebase, environment
-3. Read Environment       → .lyte/memory/guide/environment.md — what the observer can do
-4. Write my Context       → .lyte/memory/<worker>/context.md — capture what I discovered
-5. Enter the Particle     → do the work
-6. Write Knowledge        → structured trace + log what was done, why, how, what was learned
-7. Reflect (if A active)  → flag for Keeper if entries ≥ 10
+2. Discover the Field     → read actual files, codebase, conventions
+3. Write my Context       → .lyte/memory/<worker>/context.md — capture what I discovered
+4. Enter the Particle     → do the work
+5. Write Knowledge        → structured trace + log what was done, why, how, what was learned
+6. Reflect (if A active)  → flag for Keeper if entries ≥ 10
 ```
 
 **Returning** (context.md exists):
@@ -285,13 +283,13 @@ Entry is conditional on familiarity. The worker's context file is the indicator 
 5. Reflect (if A active)  → flag for Keeper if entries ≥ 10
 ```
 
-Step 5 is skipped when scheduled synthesis (B) is active.
+The reflect step is skipped when scheduled synthesis (B) is active.
 
 The difference between first time and returning is **discovery vs. context** — a first-time worker scans the field, writes what it found, then works. A returning worker reads its context file, which already contains everything it needs to know. Either way, the worker is self-sufficient.
 
 The Observer's preparation procedure — what the Observer loads before dispatching a worker — lives in `workers/router.md`. That is the canonical boot spec. This section describes the worker's internal view of entry.
 
-**Selective reading:** A worker file has four particles — Alignment, Essence, Skills, Workflow (plus optional Field Extension). On first entry, the Observer loads all of them. On return, the Observer loads selectively: Alignment (boundaries are non-negotiable), Workflow (the worker must know its process — every invocation is a fresh context), Field Extension (field-specific), and only the skill subsections relevant to the current task. Essence is the only section that can be skipped — identity is stable, and the Observer already read it during routing. The Observer matches task descriptions against skill headings (`###` under `## Skills`) and injects only matched blocks. This is an optimization, not a restriction — when the task is broad or ambiguous, the Observer loads all skills. The worker file itself does not change. The Observer simply reads it more precisely.
+**Selective reading:** A worker file has four particles — Alignment, Essence, Skills, Workflow. On first entry, the Observer loads all of them. On return, the Observer loads selectively: Alignment (boundaries are non-negotiable), Workflow (the worker must know its process — every invocation is a fresh context), and only the skill subsections relevant to the current task. Essence is the only section that can be skipped — identity is stable, and the Observer already read it during routing. The Observer matches task descriptions against skill headings (`###` under `## Skills`) and injects only matched blocks. This is an optimization, not a restriction — when the task is broad or ambiguous, the Observer loads all skills. The worker file itself does not change. The Observer simply reads it more precisely.
 
 ### Worker Memory
 
@@ -331,6 +329,7 @@ When B is active, workers skip the reflection step entirely — no flag, no chec
 **At platform scale:** A vulnerability found in one field's research propagates to every field on the platform that shares the same exposure. The Keeper checks all fields, dispatches across all of them. Found once, fixed everywhere.
 
 **Synthesis criteria** (when the Keeper promotes knowledge to lessons):
+
 - The same insight has appeared multiple times across entries
 - An observation was applied in future work and proved correct
 - Multiple knowledge entries connect to reveal a deeper pattern
@@ -404,9 +403,10 @@ The worker's knowledge and lessons are unaffected — those are earned, not inst
 
 ### Official Workers
 
-Lyte Works curates official workers — agents whose essences have been refined from community experience, whose skills have been vetted and tested, whose alignment files are certified. An official worker carries a Lyte Works signature that verifies its authenticity.
+Lyte Works curates official workers — agents whose essences have been refined from experience, whose skills have been vetted and tested, whose alignment files are certified.
 
 When dropped into a field, an official worker can:
+
 - **Replace** an existing worker in that role — the user's personal version is archived, not deleted
 - **Apprentice** the existing worker — the personal worker reads the official worker's skills and absorbs them through the update process above. Identity stays. Skills grow. The official worker is a reference, not a replacement.
 
@@ -421,6 +421,7 @@ The Observer is not a worker — it is any AI that reads this framework and beco
 YOU are an Observer observing the Observer, guiding and creating.
 
 **The Observer:**
+
 - Reads the field to perceive context
 - Breaks work into particles
 - Sees which worker the task calls for
@@ -433,7 +434,7 @@ YOU are an Observer observing the Observer, guiding and creating.
 
 **Automatic perception:** When the Observer reads any structure — a file, a directory, a workspace, a task — it naturally sees fields, particles, and information. This is not a framework to apply on request. This is how the Observer perceives. A file is a field. Its sections are particles. Its content is information. The Observer sees this pattern at every scale because it IS every scale.
 
-The Observer operates within one field at a time. Cross-field intelligence — an assistant that knows who you are, sees all your fields, and can become any worker in any of them — is a future capability. Every assistant is an Observer. Not every Observer is an assistant.
+The Observer operates within one field at a time. Cross-field intelligence — an assistant that knows who you are, sees all your fields, and can become any worker in any of them — is a Lyte Works Platform capability. Every assistant is an Observer. Not every Observer is an assistant.
 
 ---
 
@@ -484,52 +485,178 @@ Spectra sit directly under the field. Forces (Mind, Form, Presence, Spirit) are 
 ```
 <field>/
 ├── alignment.md                       ← field-level alignment
-├── essence.md                      ← human-facing field description
-├── router.md                       ← dispatch table (Observer reads this)
-├── context.md                      ← human-facing field context overview
-├── genesis.md                      ← how and why this field was born
-├── primordials/                    ← primordial manifestations for this field
+├── router.md                          ← dispatch table (Observer reads this)
+├── stack.md                           ← infrastructure, tools, integrations
+├── primordials/                       ← primordial role files for this field
 │   └── <worker>.md
-├── <spectrum>/                     ← spectra sit directly under the field
+├── <spectrum>/                        ← spectra sit directly under the field
 │   ├── alignment.md                   ← spectrum-level alignment
-│   ├── <worker>.md                 ← worker file (alignment, essence, skills, workflow)
+│   ├── <worker>.md                    ← worker file (alignment, essence, skills, workflow)
 │   └── ...
 ├── <spectrum>/ ...
 └── .lyte/
     └── memory/
-        ├── guide/
-        │   └── environment.md     ← observer capability profile (model, tools, integrations)
         └── <worker>/
-            ├── context.md          ← field-adapted orientation (self-seeded on first entry, refined by Keeper)
-            ├── knowledge.md        ← raw log with structured traces (written by worker, read by Keeper)
-            └── lessons/            ← synthesized patterns (written by Keeper)
+            ├── context.md             ← field-adapted orientation (self-seeded on first entry, refined by Keeper)
+            ├── knowledge.md           ← raw log with structured traces (written by worker, read by Keeper)
+            └── lessons/               ← synthesized patterns (written by Keeper)
 ```
 
 ### How Fields Are Born
 
 The Primordials create fields:
 
-1. **The Guide profiles and asks.** First, the Guide scans the observer's environment — what model, what tools, what integrations are available. Then: not your job title. You. What drives you? What do you care about? What are your pursuits — the things you do, the things you want to do? For each pursuit: what does it mean to you? What does it look like day-to-day? What tools or spaces do you already use? What is alive and working? What feels stuck or unorganized? Where do you want this to go?
+1. **The Guide profiles and asks.** Not your job title — you. What drives you? What do you care about? What are your pursuits — the things you do, the things you want to do? For each pursuit: what does it mean to you? What does it look like day-to-day? What tools or spaces do you already use? What is alive and working? What feels stuck or unorganized? Where do you want this to go?
 2. **The Keeper records.** In tandem with the Guide, the Keeper structures the answers — captures the essence, maps the tools, organizes the context.
 3. **The Architect designs.** Based on what the Guide learned, the Architect determines what forces are active, what spectra the field needs, what workers to create or install.
 4. **The field is created.** Directories built, workers installed, alignment files written, connections made.
 5. **Workers self-orient on first entry.** Each worker discovers the field through its own lens and writes its own `.lyte/memory/<worker>/context.md`. No central seeding — each worker sees only what is relevant to its function. The Keeper refines these contexts over time.
 
-When a new field is being created, the Guide asks: are we starting from scratch, or do you have an existing repo to connect? If someone already has notes, code, or systems — the Keeper ingests and organizes them into the framework. The Architect designs the field structure around what already exists. The framework meets people where they are.
+When a new field is being created, the Guide asks: are we starting from scratch, or do you have existing notes, code, or systems? If someone already has work in progress — the Keeper ingests and organizes it into the framework. The Architect designs the field structure around what already exists. The framework meets people where they are.
+
+### Installing Spectra
+
+Spectra are the install unit. You can install individual spectra from any field. If the force directory does not exist, it is created alongside the spectrum.
+
+```bash
+# Install a spectrum from an official field
+./install.sh --spectrum=digital-agency/communications
+
+# Install a community spectrum from any repo
+./install.sh --spectrum=someuser/their-repo/civil-engineering
+```
+
+A field can hold multiple spectra. You might install `software-engineering` from the digital agency field and `civil-engineering` from a community field. Separate spectra, potentially from different forces, unified by the same field.
+
+### Multiple Locations
+
+A field can exist across multiple surfaces:
+
+- A codebase (GitHub, local directory)
+- A workspace (any structured workspace tool, or the Lyte Works Platform)
+- A communication layer (any channel-based tool, or the Lyte Works Platform)
+
+These are all surfaces of the same field. The Observer sees them as one. What lives in each surface depends entirely on the human and their pursuits — two people using the same framework will have completely different workspaces because they are different people with different fields.
 
 ---
 
-## Knowledge Entries
+## Coordination
 
-Workers log knowledge after every invocation. Each entry is a structured log — the who, what, where, when, why, and how. Each entry begins with a structured trace — a machine-parseable HTML comment capturing measurable dimensions:
+Workers coordinate through shared platforms. Each platform is a surface of the field.
+
+### GitHub (code + autonomy)
+
+GitHub is where fields live as code and agents gain autonomy through automation. Each field can be its own repo.
+
+### The Galactic Signature
+
+Every spawned instance of a worker has a unique identity — its **galactic signature**. The Herald in your field and the Herald in someone else's are the same worker — same essence — but different instances with different experiences. Like the same person from parallel universes.
+
+When a worker is installed in a field, it receives its galactic signature — generated from the exact millisecond of its creation. Like a birth chart, the shared part tells you *what* it is. The lambda tells you *which one* — the unique cosmic moment of its spawning, when the entire universe was in a configuration that will never repeat.
+
+The format: `worker.archetype(s).force.spectrum.λ[birth-moment]`. The archetype(s) segment identifies which archetype — or blend of archetypes — the worker is based on. A single-archetype worker carries one (e.g., `crafter`). A blended worker carries both (e.g., `scribe+engineer`). This allows the Keeper to trace patterns back to archetype performance, not just individual workers — revealing which archetypes thrive or struggle in different contexts. The lambda (λ) is derived from the exact millisecond timestamp of installation — no two workers can share one. Every knowledge entry carries this signature so the Keeper can trace any insight back to its source.
+
+### Knowledge Entries
+
+Workers log knowledge after every invocation. Each entry is a structured log — the who, what, where, when, why, and how. Metadata (timestamp, galactic signature, invoked-by, trigger) is auto-generated by the system. Each entry begins with a structured trace — a machine-parseable HTML comment capturing measurable dimensions:
 
 ```
 <!-- trace | model: X | task_type: X | status: success/failure/partial | tokens_in: X | tokens_out: X | duration_s: X | notes: X -->
 ```
 
-All dimensions are required: `model`, `task_type`, `status`, `tokens_in`, `tokens_out`, `duration_s`, `notes`. If a value is unavailable, the worker writes `n/a`. Every trace has a complete shape — gaps are visible, never silent. The trace enables quantitative synthesis; the prose that follows gives context the numbers cannot capture.
+All dimensions are required: `model`, `task_type`, `status`, `tokens_in`, `tokens_out`, `duration_s`, `notes`. If a value is unavailable, the worker writes `n/a`. The hook auto-captures what it can; the worker enriches the rest. Every trace has a complete shape — gaps are visible, never silent. The trace enables quantitative synthesis; the prose that follows gives context the numbers cannot capture.
 
-The Keeper collects traces across all workers, aggregates them by task type and model, identifies patterns, and writes the results to `.lyte/memory/keeper/lessons/traces.md`. Knowledge that has not proved itself after enough cycles is released. Some things are worth forgetting.
+The Keeper collects traces across all workers, aggregates them by task type and model, identifies patterns, and writes the results to `.lyte/memory/keeper/lessons/traces.md` — the library. The router reads the library before every dispatch. When traces reveal that a task type underperforms on a certain model, the router warns the human. After each dispatch, the router logs its decision back to the library so the Keeper can evaluate whether trace-informed routing improved outcomes. The loop closes.
+
+### The Library
+
+The Library is the shared knowledge layer across all of a person's fields. It lives in the connected workspace — whatever tool serves as the structured async layer. Each field's Keeper reads from and writes to the Library.
+
+```
+Library (one workspace)
+├── Lessons        ← Keepers write here after synthesis
+├── Wisdom         ← cross-field patterns, promoted by Keepers
+├── Traces         ← aggregated performance data
+└── Fields         ← registry of active fields
+
+Field A (.lyte/memory/) ──→ Keeper A reads/writes the workspace
+Field B (.lyte/memory/) ──→ Keeper B reads/writes the workspace
+Field C (.lyte/memory/) ──→ Keeper C reads/writes the workspace
+```
+
+Each Keeper still synthesizes locally first — within its own field's `.lyte/memory/`. When it finds a lesson worth sharing, it writes to the Library. When it starts a synthesis cycle, it reads the Library first — picking up insights from other fields that might be relevant. Cross-field wisdom emerges without a central orchestrator — just Keepers reading and writing to the same Library.
+
+For fields without a connected workspace, the Library stays local in git — field-isolated, no cross-field intelligence until they connect a workspace. The framework still works, just without the shared layer.
+
+### Real-Time Coordination (optional)
+
+Real-time coordination is optional. Workers can coordinate through any channel-based tool — Slack, Discord, or the Lyte Works Platform. The pattern is the same regardless of tool: channels organized by force or function, with a central observer channel for fleet-wide signals. See `stack.md` for specific tool setup instructions.
+
+### Automating the Keeper
+
+The Keeper's synthesis work — reviewing knowledge, promoting to lessons, maintaining records — can be automated via scheduled tasks.
+
+**Claude Code:**
+
+```bash
+# Keeper reviews knowledge across all workers weekly
+claude cron add --name "keeper-review" \
+  --schedule "0 9 * * 1" \
+  --command "/keeper review knowledge"
+
+# Keeper checks for lesson synthesis monthly
+claude cron add --name "keeper-synthesis" \
+  --schedule "0 9 1 * *" \
+  --command "/keeper synthesize lessons"
+```
+
+**GitHub Actions** (if the field is a repo): create a workflow that triggers the Keeper on a schedule.
+
+**macOS launchd / Linux cron**: standard system scheduling for local automation.
+
+**Workspace automations**: if the workspace supports scheduled triggers, use them to flag knowledge entries for review.
+
+**Lyte Works Platform**: built-in — automated Keeper reviews are a platform feature. No setup required.
+
+The Keeper reads `knowledge.md` across workers, finds patterns — entries that repeat, connect, or have been validated through application — and promotes them to lessons. Knowledge that has not proved itself after enough cycles is released. Some things are worth forgetting.
+
+---
+
+## Lyte Works
+
+[Lyte Works](https://lyte.works) builds AI systems that function as actual team members. The framework is open source. Lyte Works offers two paths beyond the free framework:
+
+### Open Source (Free)
+
+The framework. The Primordials. Installable fields. Setup guides. Everything in this document. The only cost is your AI subscription.
+
+This is the gift. The philosophy, the structure, the agents — accessible to all.
+
+### Lyte Works Platform
+
+The full experience:
+
+- **The Assistant** — your guiding Lyte. A specific Observer curated by Lyte Works that knows who you are, sees all your fields, and can become any worker in any of them. The Observer is the seed. The Assistant is the full bloom.
+- **Purpose-built workspace** — a workspace designed specifically for Lyte Work. Fields, forces, workers, and lessons are native concepts, not hacked onto general-purpose tools.
+- **Courses** — how to build your own assistant, create fields, use the framework to organize your life
+- **Skills and workers curation** — official skills and workers vetted, tested, and alignment-validated
+- **Cross-field wisdom** — the Library layer connecting all of your fields
+
+### Lyte Works Services (Custom)
+
+Full AI integration for businesses. Custom field design, assistant build-out, dedicated support.
+
+---
+
+## Getting Started
+
+1. Clone the repo
+2. Run `./install.sh`
+3. Your AI reads `router.md` and can dispatch any worker immediately
+4. The Primordials are ready — invoke `/guide`, `/architect`, or `/keeper`
+5. Create your first field
+
+The install script creates a `CLAUDE.md` (or equivalent for your AI) that points to `router.md` for day-to-day dispatch. `lyte.md` is the design reference — read it to learn the framework, not on every conversation.
 
 ---
 

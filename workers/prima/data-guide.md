@@ -2,7 +2,7 @@
 
 *How to create rays, lytes, and views. The operational reference for building data structures in a field.*
 
-Read `prima.md` for the philosophy. Read `stack.md` for infrastructure. This document is the recipe book.
+Read [prima.md](prima.md) for the philosophy. Read [stack.md](../stack.md) for infrastructure. This document is the recipe book.
 
 ---
 
@@ -252,6 +252,86 @@ User request ("I want to track bookings")
 ```
 
 JSONB first, prove the shape, then crystallize. This is the Create → Sustain → Transform cycle from prima.md applied to data.
+
+---
+
+## Prism handlers (functional layer)
+
+> Note: this section describes the new prism layer. The earlier sections of this doc still describe the ray-as-top-level model; a full rewrite is queued separately. For now: rays nest under prisms (`Field → Prism → Ray → Lyte`), and prisms can host **handlers** — typed functions that run at the prism level for cross-ray logic, computed views, and external-view orchestration.
+
+A handler is a TypeScript module exporting a default `PrismHandler`:
+
+```ts
+// src/prisms/<template_slug>/handlers/<name>.ts
+import type { PrismHandler } from "@/lib/prism-handlers/types";
+
+const handler: PrismHandler<ParamsType, ResultType> = {
+  auth: "service",  // "anonymous" | "portal" | "service"
+  async handle(ctx, params) {
+    // ctx.field_ids[]  — fields this call is scoped to
+    // ctx.prism_id     — the prism instance
+    // ctx.template_slug — which template
+    // ctx.supabase     — service-role client
+    // ctx.auth_subject — user/portal id or null
+
+    return { /* ... */ };
+  },
+};
+
+export default handler;
+```
+
+**Registering a template's handlers** — `src/prisms/<slug>/index.ts` exports a `handlers` map. Add the template to `src/prisms/registry.ts`. The loader resolves invocations via this registry.
+
+**Invocation** — `POST /api/prisms/{prism_id}/handlers/{handler_name}` with body `{params?: unknown}`. The runtime looks up the prism's `template_slug`, loads the handler, checks auth, builds context, and returns JSON. Each call is logged to `activity_feed` with type `prism_handler.invoked`.
+
+**Auth posture** — handlers declare their auth requirement; the runtime rejects calls that don't meet it:
+
+| Mode | Use for |
+|---|---|
+| `anonymous` | Public external views (booking widgets, public forms) |
+| `portal` | Customer portal / member-only actions (future) |
+| `service` | Dashboard + internal invocations (default for now) |
+
+**Errors** — handlers throw `ValidationError(msg)` for 422 responses; other thrown errors become 500 with sanitized client message and full server-side log.
+
+---
+
+## The Memory Prism — first reference template
+
+The Memory Prism is the first deployed template in the lattice catalog. Use it as the canonical example when authoring new prisms.
+
+- **Template slug**: `memory`
+- **HQ instance**: prism `91329dab-2cfd-4bf4-a015-c1bef6de0038` (installed in lyteworks field)
+- **Source tables**: `memories` (atoms across scopes), `knowledge` (shared per-field pool replacing per-worker silos)
+- **Code**: `src/prisms/memory/handlers/{query,write,log-knowledge,activate,synthesize,promote-wisdom}.ts`
+- **Spec**: `reports.id=458b4c92-0f32-43e8-a19e-c7a56ddb012c` (parent), `reports.id=16d9a8a7-a3df-4899-89ae-ad2f6d5f15d7` (Phase 5 wire-up)
+
+### Three active scopes (v1)
+
+| Scope | What it holds | When it activates |
+|---|---|---|
+| `field` | Project state, decisions, voice/preferences for *this* field | When you're in the field |
+| `worker` | Lessons a specific worker learned in this field | On dispatch |
+| `archetype` | Wisdom that travels with the archetype | On dispatch |
+
+`heart` is a valid scope value in the schema but **reserved for the Guiding Lyte** — not queried in v1. When GL ships, the activate caller passes the user's GL field id alongside the current field, and activate returns the GL's memories as the operator's cross-field set.
+
+### Boot wire-up — harness adapters
+
+The activate handler is invoked at conversation boot by whichever harness is running. Each adapter calls the same API; the render is harness-specific.
+
+| Harness | Adapter | What it does |
+|---|---|---|
+| Dashboard chat | `scripts/chat-api.cjs` — `activateMemorySpectrum()` | Prepends the spectrum markdown to the user message before the SDK forwards to the LLM |
+| Claude Code (operator console) | `.claude/hooks/memory-activate.cjs` — UserPromptSubmit hook | Reads prompt from stdin, calls activate, emits spectrum markdown on stdout for context injection |
+| Worker dispatch (within any harness) | `workers/boot-sequence.md` Step 3.5 | Describes the activate call with `dispatched_worker` + `archetype_slugs` — harness-agnostic contract |
+
+**Failure mode** (all adapters): silent empty spectrum + warning log. Conversation proceeds without the spectrum.
+
+### Autocatalytic loop
+
+Every activate call updates `last_used_at` on the returned memory atoms. The Keeper later prunes atoms with stale `last_used_at` and low `use_count` (synthesize handler), and promotes patterns repeated across atoms into lessons or archetype wisdom.
 
 ---
 

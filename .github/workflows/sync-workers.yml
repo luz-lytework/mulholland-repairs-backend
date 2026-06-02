@@ -1,5 +1,12 @@
 # Sync worker files to Supabase via the Lyteworks dashboard API.
-# Auto-configured on field creation. Do not edit the secret reference.
+#
+# On push to main, sends changed agent/worker file paths to the central
+# sync endpoint. The dashboard fetches file content and updates Supabase.
+#
+# Required secret (one per repo):
+#   SYNC_SECRET — shared secret for authenticating with the sync endpoint
+#
+# This workflow is identical across all field repos. Drop it in and go.
 
 name: Sync Workers
 
@@ -8,15 +15,16 @@ on:
     branches: [main]
     paths:
       - "workers/**/*.md"
-      - "agents/**/*.md"
-      - ".lyte/**/*.md"
       - "fields/**/*.md"
+      - ".lyte/memory/**/*.md"
+      - ".lyte/reports/**/*.md"
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 2
 
@@ -24,20 +32,39 @@ jobs:
         id: changed
         run: |
           FILES=$(git diff --name-only HEAD~1 HEAD -- \
-            'workers/**/*.md' 'agents/**/*.md' '.lyte/**/*.md' 'fields/**/*.md' \
+            'workers/**/*.md' \
+            'fields/**/*.md' \
+            '.lyte/memory/**/*.md' \
+            '.lyte/reports/**/*.md' \
             2>/dev/null | jq -R -s -c 'split("\n") | map(select(length > 0))')
-          echo "files=${FILES}" >> "$GITHUB_OUTPUT"
-          echo "count=$(echo "${FILES}" | jq 'length')" >> "$GITHUB_OUTPUT"
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          COUNT=$(echo "$FILES" | jq 'length')
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
 
       - name: Sync to dashboard
         if: steps.changed.outputs.count != '0'
+        env:
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          SYNC_URL: https://app.lyte.works/api/sync/workers
         run: |
-          curl -sf "https://app.lyte.works/api/sync/workers" \
-            -X POST -H "Content-Type: application/json" \
-            -H "x-sync-secret: ${{ secrets.SYNC_SECRET }}" \
+          RESPONSE=$(curl -s -w "\n%{http_code}" \
+            "$SYNC_URL" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-sync-secret: $SYNC_SECRET" \
             -d "$(jq -n \
               --argjson repo_id ${{ github.repository_id }} \
               --arg repo "${{ github.repository }}" \
               --arg ref "${{ github.ref }}" \
               --argjson files '${{ steps.changed.outputs.files }}' \
-              '{repo_id: \$repo_id, repo: \$repo, ref: \$ref, files: \$files}')"
+              '{repo_id: $repo_id, repo: $repo, ref: $ref, files: $files}')")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | head -n -1)
+
+          echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+
+          if [ "$HTTP_CODE" -ge 400 ]; then
+            echo "::error::Sync failed with HTTP $HTTP_CODE"
+            exit 1
+          fi

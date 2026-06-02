@@ -1,6 +1,8 @@
 # Prima
 
-*How everything manifests. Read alongside lyte.md (the Laws) and stack.md (how to build).*
+*How everything manifests. Read alongside [lyte.md](../lyte.md) (the Laws) and [stack.md](../stack.md) (how to build).*
+
+**Downstream guides:** [data-guide.md](data-guide.md) — how this theory grounds into the project's data structures. Every worker that touches data should read it.
 
 ---
 
@@ -48,9 +50,9 @@ A prism is structure that reveals light. Pass white light through a prism and yo
 
 You do not see the prism. You see what it produces. A raindrop is a prism — you do not see the raindrop, you see the rainbow.
 
-In Lyteworks, the prism is the system itself — the dashboard, the query builder, the infrastructure. It is invisible. What you see is the spectrum it produces: the sidebar, the data, the structure of a field made visible.
+In Lyteworks, a prism is a container of related rays — a bounded purpose within a field. A field holds as many prisms as the work requires: a booking prism, a menu prism, an operations prism. Each prism is invisible in itself; what you see is the spectrum it produces — the sidebar entries, the data, the structure of that purpose made visible.
 
-The prism is not separate from light. The prism is light that has become structured enough to refract other light. Prima refracting prima. The system is made of the same substance as what it reveals.
+A prism is not separate from light. It is light that has become structured enough to refract other light. Prima refracting prima. The system that hosts prisms is made of the same substance as what they reveal.
 
 ---
 
